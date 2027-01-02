@@ -6,7 +6,7 @@ DocuMind is an AI-powered document question-answering application built with Ret
 
 Instead of relying entirely on an LLM's general knowledge, DocuMind retrieves relevant passages from indexed documents and uses them as context when generating answers.
 
-**Live Demo:** [Documide hq live demo](https://documindhq.vercel.app/)]
+**Live Demo:** [Documide hq live demo](https://documindhq.vercel.app/)
 
 ---
 
