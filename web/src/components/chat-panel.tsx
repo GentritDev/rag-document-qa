@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowDown, ArrowUpRight, Bot, Check, Copy, FileText, MessageSquareText, RotateCcw, Send, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Bot, Check, Copy, FileText, LoaderCircle, MessageSquareText, RotateCcw, Send, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -66,7 +66,7 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
   }
 
   return (
-    <section id="chat" aria-labelledby="chat-heading" className="panel-card flex min-h-[660px] flex-col overflow-hidden lg:min-h-0">
+    <section id="chat" aria-labelledby="chat-heading" className="panel-card flex h-[min(660px,calc(100dvh-8rem))] min-h-[34rem] flex-col overflow-hidden lg:h-[min(720px,calc(100dvh-18rem))] lg:min-h-[24rem]">
       <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
         <div className="flex items-start gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><MessageSquareText className="size-[18px]" aria-hidden="true" /></div>
@@ -75,7 +75,7 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
             <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />{activeDocument ? `Searching ${activeDocument.filename}` : "Searching all documents"}</p>
           </div>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClear} className="shrink-0 text-muted-foreground" aria-label="Clear conversation"><RotateCcw data-icon="inline-start" /> Clear</Button>
+        <Button variant="ghost" size="sm" onClick={onClear} disabled={busy} className="shrink-0 text-muted-foreground" aria-label="Clear conversation"><RotateCcw data-icon="inline-start" /> Clear</Button>
       </header>
 
       <div className="flex items-center justify-between gap-4 border-b border-border/75 bg-background/50 px-5 py-2.5 text-xs sm:px-6">
@@ -89,20 +89,24 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
             <MessageScrollerContent className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-7 sm:py-8" aria-live="polite" aria-relevant="additions text">
               {messages.map((message) => (
                 <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>
-                  <Message align={message.role === "user" ? "end" : "start"}>
+                  <Message align={message.role === "user" ? "end" : "start"} className="animate-in fade-in slide-in-from-bottom-1 duration-200">
                     <MessageAvatar className={`size-8 self-start rounded-lg ${message.role === "assistant" ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`} aria-hidden="true">
                       {message.role === "assistant" ? <Bot /> : <span className="text-[11px] font-semibold">G</span>}
                     </MessageAvatar>
-                    <MessageContent className={`gap-2 ${message.role === "user" ? "items-end" : "items-start"}`}>
+                    <MessageContent className={`gap-2 ${message.role === "user" ? "items-end" : "items-start"}`} role={message.status === "loading" ? "status" : message.status === "error" ? "alert" : undefined} aria-live={message.status === "loading" || message.status === "error" ? "polite" : undefined}>
                       <MessageHeader className="gap-2 px-0">
                         <span className="font-medium text-foreground">{message.role === "assistant" ? "DocuMind" : "You"}</span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={message.timestamp || undefined}>{timeLabel(message.timestamp)}</time>
                       </MessageHeader>
-                      <Bubble align={message.role === "user" ? "end" : "start"} variant={message.role === "user" ? "default" : "outline"} className="max-w-full">
-                        <BubbleContent className="whitespace-pre-wrap px-4 py-3">{message.content}</BubbleContent>
+                      <Bubble align={message.role === "user" ? "end" : "start"} variant={message.role === "user" ? "default" : message.status === "loading" ? "muted" : "outline"} className={`max-w-full ${message.status === "error" ? "border-destructive/30 text-destructive" : ""}`}>
+                        <BubbleContent className={`whitespace-pre-wrap break-words px-4 py-3 ${message.status === "loading" ? "flex items-center gap-2" : ""}`}>
+                          {message.status === "loading" && <LoaderCircle className="size-4 shrink-0 animate-spin text-primary" aria-hidden="true" />}
+                          {message.content}
+                        </BubbleContent>
                       </Bubble>
-                      {message.role === "assistant" && message.confidence === "low" && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Badge variant="outline" className="rounded-full border-destructive/25 text-destructive">Low confidence</Badge><span>Verify this response against the source text.</span></div>}
+                      {message.status === "no-result" && <Badge variant="secondary" className="rounded-full">No matching information found</Badge>}
+                      {message.role === "assistant" && message.confidence === "low" && message.status !== "error" && message.status !== "no-result" && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Badge variant="outline" className="rounded-full border-destructive/25 text-destructive">Low confidence</Badge><span>Verify this response against the source text.</span></div>}
                       {message.role === "assistant" && message.citations && message.citations.length > 0 && <section className="w-full space-y-2 pt-1" aria-label="Retrieved passages">
                         <Marker variant="separator" className="gap-3">
                           <MarkerContent className="text-[11px] font-semibold uppercase tracking-[0.12em]">Retrieved passages</MarkerContent>
@@ -119,7 +123,8 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
                         </details>)}
                         {!demoMode && <p className="text-[11px] leading-relaxed text-muted-foreground">The API returns excerpt strings only; document names, page or chunk references, and similarity scores are not available.</p>}
                       </section>}
-                      {message.role === "assistant" && <MessageFooter className="gap-1 px-0">
+                      {message.status === "error" && message.question && <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={() => onAsk(message.question!)} disabled={busy}><RotateCcw data-icon="inline-start" /> Try again</Button>}
+                      {message.role === "assistant" && message.status !== "loading" && <MessageFooter className="gap-1 px-0">
                         <Button variant="ghost" size="icon-sm" aria-label="Copy answer" onClick={() => void copyAnswer(message)}>{copiedMessage === message.id ? <Check /> : <Copy />}</Button>
                         <Button variant="ghost" size="icon-sm" aria-label="Helpful answer" aria-pressed={message.feedback === "up"} className={message.feedback === "up" ? "text-primary" : "text-muted-foreground"} onClick={() => onFeedback(message.id, "up")}><ThumbsUp /></Button>
                         <Button variant="ghost" size="icon-sm" aria-label="Not helpful answer" aria-pressed={message.feedback === "down"} className={message.feedback === "down" ? "text-primary" : "text-muted-foreground"} onClick={() => onFeedback(message.id, "down")}><ThumbsDown /></Button>
@@ -144,7 +149,7 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
           <Field className="gap-0">
             <FieldLabel htmlFor="question-input" className="sr-only">Ask a question about your documents</FieldLabel>
             <InputGroup className="h-auto min-h-12 rounded-xl bg-card shadow-sm">
-              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={1} className="max-h-32 min-h-10 px-3 py-2.5" disabled={busy} />
+              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={1} maxLength={2000} className="max-h-32 min-h-10 px-3 py-2.5" disabled={busy} />
               <InputGroupAddon align="block-end" className="justify-end border-t border-border/70 bg-background/40 px-2 py-2">
                 <InputGroupButton type="submit" variant="default" size="icon-sm" disabled={!draft.trim() || busy} aria-label="Send question" className="rounded-lg"><Send /></InputGroupButton>
               </InputGroupAddon>
