@@ -6,8 +6,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "DocuMind — RAG Document Workspace",
-  description: "Search technical documents, ask grounded questions, and inspect retrieved source passages in a focused RAG workspace.",
+  title: "DocuMind — Private Document Q&A",
+  description: "Ask questions about your PDFs and review source-backed answers in a private document workspace.",
   applicationName: "DocuMind",
   keywords: ["RAG", "document search", "technical documentation", "question answering"],
   robots: { index: true, follow: true },
