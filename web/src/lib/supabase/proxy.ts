@@ -27,7 +27,7 @@ export async function updateSession(request: NextRequest) {
     url.searchParams.set("next", `${path}${request.nextUrl.search}`);
     return NextResponse.redirect(url);
   }
-  if (path.startsWith("/auth/") && user && ["/auth/login", "/auth/signup"].includes(path)) {
+  if (user && (path === "/" || (path.startsWith("/auth/") && ["/auth/login", "/auth/signup"].includes(path)))) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

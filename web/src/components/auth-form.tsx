@@ -96,7 +96,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {mode === "signup" && <p>Already have an account? <Link href="/auth/login" className="font-medium text-primary hover:underline">Sign in</Link></p>}
         {(mode === "forgot" || mode === "update") && <Link href="/auth/login" className="inline-flex items-center gap-1 text-primary hover:underline"><ArrowLeft className="size-3.5" aria-hidden="true" /> Back to sign in</Link>}
       </div>
-      <p className="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">Your workspace is private. Document access remains unavailable until the secure, account-scoped storage migration is complete.</p>
+      <p className="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">Your sign-in gives you access to the existing DocuMind document workspace.</p>
     </section>
   </main>;
 }
