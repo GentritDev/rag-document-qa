@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import useSWR from "swr";
-import { Activity, AlertTriangle, ArrowUpRight, BookOpenCheck, ChevronRight, CircleHelp, CloudOff, FileText, Gauge, Layers3, MessageSquareText, RefreshCw, Settings2, ShieldCheck, Sparkles } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, BookOpenCheck, ChevronRight, CircleHelp, CloudOff, FileText, Gauge, Layers3, LogOut, MessageSquareText, RefreshCw, Settings2, ShieldCheck, Sparkles } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Separator } from "@/components/ui/separator";
 import { ChatPanel } from "@/components/chat-panel";
+import { signOut } from "@/app/dashboard/sign-out";
 import { DocumentPanel } from "@/components/document-panel";
 import { ApiError, getConfiguredEndpoint, ragApi } from "@/lib/api";
 import type { ChatMessage, Citation, WorkspaceDocument } from "@/lib/types";
@@ -75,7 +76,7 @@ function demoAnswer(question: string, scopedDocument?: WorkspaceDocument, topK =
   };
 }
 
-export function RagWorkspace() {
+export function RagWorkspace({ userEmail }: { userEmail: string }) {
   const { data: health, error: healthError, isLoading: healthLoading, mutate: refreshHealth } = useSWR("backend-health", () => ragApi.health(), {
     revalidateOnFocus: false,
     shouldRetryOnError: false,
@@ -317,8 +318,8 @@ export function RagWorkspace() {
           <button type="button" onClick={() => setConnectionOpen(true)} className="mt-3 flex items-center gap-1 text-xs font-medium text-primary hover:underline">API connection <ArrowUpRight className="size-3" /></button>
         </div>
         <div className="mt-4 flex items-center gap-2 border-t border-border px-2 pt-4">
-          <div className="grid size-8 place-items-center rounded-full bg-secondary font-heading text-xs font-semibold text-foreground">GD</div>
-          <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">GentritDev</p><p className="text-[10px] text-muted-foreground">Local workspace</p></div>
+          <div className="grid size-8 place-items-center rounded-full bg-secondary font-heading text-xs font-semibold text-foreground">{userEmail.slice(0, 2).toUpperCase()}</div>
+          <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium" title={userEmail}>{userEmail}</p><p className="text-[10px] text-muted-foreground">Signed in</p></div>
           <CircleHelp className="size-4 text-muted-foreground" aria-hidden="true" />
         </div>
       </aside>
@@ -332,6 +333,7 @@ export function RagWorkspace() {
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden items-center gap-2 sm:flex"><span className={`size-1.5 rounded-full ${isChecking ? "animate-pulse bg-muted-foreground" : demoMode ? "bg-destructive" : "bg-primary"}`} aria-hidden="true" /><span className="text-xs text-muted-foreground">{isChecking ? "Checking API" : demoMode ? "Demo mode" : "API connected"}</span></div>
             <Button variant="outline" size="sm" onClick={() => setConnectionOpen(true)} className="h-8 gap-1.5"><Activity data-icon="inline-start" /> <span className="hidden sm:inline">Connection</span></Button>
+            <form action={signOut}><button type="submit" className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Sign out" title="Sign out"><LogOut className="size-4" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Sign out</span></button></form>
             <Button variant="ghost" size="icon" className="size-8 lg:hidden" onClick={() => { if (activeView === "settings") { setActiveView("workspace"); setMobilePane("chat"); } else { setActiveView("settings"); } }} aria-label={activeView === "settings" ? "Back to workspace" : "Open settings"}>{activeView === "settings" ? <ChevronRight className="size-4 rotate-180" /> : <Settings2 className="size-4" />}</Button>
           </div>
         </header>

@@ -233,4 +233,6 @@ def build_demo() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    raise SystemExit("The legacy shared-index Gradio UI is disabled during the private-storage migration.")
+    # Run the UI standalone for local development:
+    #   python -m frontend.app
+    build_demo().launch()
