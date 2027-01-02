@@ -67,7 +67,7 @@ export function DocumentPanel({
   }
 
   return (
-    <section id="documents" aria-labelledby="documents-heading" aria-busy={loading} className="panel-card flex min-h-[560px] flex-col overflow-hidden lg:min-h-0">
+    <section id="documents" aria-labelledby="documents-heading" aria-busy={loading} className="panel-card flex h-full min-h-0 flex-col overflow-hidden">
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-5 sm:px-6">
         <div>
           <div className="mb-1 flex items-center gap-2">
@@ -102,7 +102,7 @@ export function DocumentPanel({
         </div>
       </div>
 
-      <div className="flex-1 px-5 py-4 sm:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
         <div
           onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
           onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false); }}

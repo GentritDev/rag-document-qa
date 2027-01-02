@@ -295,9 +295,9 @@ export function RagWorkspace() {
     }
   }
 
-  return <div className="app-shell min-h-screen">
-    <div className="flex min-h-screen">
-      <aside className="hidden w-[232px] shrink-0 flex-col border-r border-border bg-card/70 px-4 py-5 lg:flex" aria-label="Main navigation">
+  return <div className="app-shell h-dvh overflow-hidden">
+    <div className="flex h-full min-h-0">
+      <aside className="hidden h-full w-[232px] shrink-0 flex-col border-r border-border bg-card/70 px-4 py-5 lg:flex" aria-label="Main navigation">
         <a href="#top" className="mb-9 flex items-center gap-3 px-2" aria-label="DocuMind home">
           <div className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><BookOpenCheck className="size-[18px]" aria-hidden="true" /></div>
           <div><span className="block font-heading text-[15px] font-semibold tracking-tight">DocuMind</span><span className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground">RAG workspace</span></div>
@@ -323,8 +323,8 @@ export function RagWorkspace() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header id="top" className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-7 lg:px-9">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header id="top" className="sticky top-0 z-20 flex h-[68px] shrink-0 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-7 lg:px-9">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground lg:hidden"><BookOpenCheck className="size-4" /></div>
             <div className="min-w-0"><div className="flex items-center gap-2"><h1 className="truncate font-heading text-sm font-semibold tracking-tight sm:text-base">{activeView === "settings" ? "Workspace settings" : "Document workspace"}</h1><ChevronRight className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" /><span className="hidden text-xs text-muted-foreground sm:block">{activeView === "settings" ? "API & retrieval" : "Library / Q&A"}</span></div></div>
@@ -336,7 +336,7 @@ export function RagWorkspace() {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-5 sm:px-7 sm:py-7 lg:px-9">
+        <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden px-3 py-2 sm:px-5 sm:py-3 lg:px-7">
           {activeView === "settings" ? <div className="mx-auto w-full max-w-4xl space-y-6">
             <div className="mb-6"><p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary"><Settings2 className="size-3.5" />Configuration</p><h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Settings & connection</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Inspect the API connection and adjust demo retrieval preferences. Backend-controlled values are read-only here.</p></div>
             <section className="settings-card">
@@ -360,8 +360,8 @@ export function RagWorkspace() {
               <div className="flex items-start gap-3"><div className="grid size-10 place-items-center rounded-lg bg-secondary text-primary"><ShieldCheck className="size-5" /></div><div><h3 className="font-heading text-base font-semibold">Privacy & limits</h3><ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted-foreground"><li>Uploaded files are sent to the configured API only when the backend is connected.</li><li>The connected API indexes PDF files; additional file types are available in demo mode only.</li><li>Indexed document deletion is not exposed by the current API.</li><li>Do not upload confidential or sensitive documents to this demo service.</li></ul></div></div>
             </section>
           </div> : <>
-            <section className="mb-5 flex flex-col justify-between gap-4 sm:mb-6 sm:flex-row sm:items-end">
-              <div><p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary"><Sparkles className="size-3.5" />Ask your documents</p><h2 className="font-serif text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Knowledge, in context.</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">Search technical documents and inspect the passages behind every answer.</p></div>
+            <section className="mb-2 flex shrink-0 flex-col justify-between gap-2 sm:mb-3 sm:flex-row sm:items-center max-[680px]:hidden">
+              <div><p className="mb-0.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary"><Sparkles className="size-3" />Ask your documents</p><h2 className="font-serif text-xl font-semibold tracking-tight text-balance sm:text-2xl">Knowledge, in context.</h2><p className="hidden max-w-xl text-xs leading-relaxed text-muted-foreground sm:block">Search technical documents and inspect the passages behind every answer.</p></div>
               <div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs"><FileText className="size-3.5 text-primary" /><span className="font-mono">{activeCount}</span><span className="text-muted-foreground">indexed</span></div><div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs"><MessageSquareText className="size-3.5 text-primary" /><span className="font-mono">{messages.filter((message) => message.role === "user").length}</span><span className="text-muted-foreground">questions</span></div></div>
             </section>
 
@@ -370,17 +370,17 @@ export function RagWorkspace() {
             </Alert>}
             {isChecking && <div role="status" className="mb-5 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground"><RefreshCw className="size-3.5 animate-spin" />Checking the configured backend…</div>}
 
-            <div className="mb-4 flex items-center gap-1 rounded-lg border border-border bg-card p-1 lg:hidden" role="tablist" aria-label="Workspace panels">
+            <div className="mb-2 flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card p-1 lg:hidden" role="tablist" aria-label="Workspace panels">
               <button type="button" role="tab" id="documents-tab" aria-controls="documents-tab-panel" aria-selected={mobilePane === "documents"} onClick={() => setMobilePane("documents")} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md text-xs font-medium ${mobilePane === "documents" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><FileText className="size-3.5" />Documents <span className="font-mono">{activeCount}</span></button>
               <button type="button" role="tab" id="chat-tab" aria-controls="chat-tab-panel" aria-selected={mobilePane === "chat"} onClick={() => setMobilePane("chat")} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md text-xs font-medium ${mobilePane === "chat" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><MessageSquareText className="size-3.5" />Ask questions</button>
             </div>
-            <div className="grid min-h-0 min-w-0 flex-1 gap-4 xl:grid-cols-[minmax(280px,0.85fr)_minmax(500px,1.4fr)] 2xl:gap-5">
+            <div className="grid min-h-0 min-w-0 flex-1 grid-rows-1 gap-3 lg:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.6fr)] xl:grid-cols-[minmax(280px,0.72fr)_minmax(0,1.8fr)] 2xl:gap-4">
               <div id="documents-tab-panel" role="tabpanel" aria-labelledby="documents-tab" className={`${mobilePane === "documents" ? "block" : "hidden"} min-h-0 min-w-0 w-full lg:block`}><DocumentPanel documents={documents} activeDocumentId={activeDocumentId} demoMode={demoMode} loading={isChecking} uploadState={uploadState} uploadError={uploadError} onSelect={setActiveDocumentId} onUpload={(files) => void handleUpload(files)} onDelete={handleDelete} onOpenSettings={() => setActiveView("settings")} /></div>
               <div id="chat-tab-panel" role="tabpanel" aria-labelledby="chat-tab" className={`${mobilePane === "chat" ? "block" : "hidden"} min-h-0 min-w-0 w-full lg:block`}><ChatPanel messages={messages} documents={documents} activeDocumentId={activeDocumentId} busy={isAsking} demoMode={demoMode} onAsk={(question) => void handleAsk(question)} onClear={handleClearChat} onFeedback={handleFeedback} /></div>
             </div>
           </>}
         </main>
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-[10px] text-muted-foreground sm:px-7 lg:px-9"><span>DocuMind · Retrieval-assisted document Q&amp;A</span><span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-primary" />{demoMode ? "Sample data · not connected to your files" : "API-connected · verify answers against source text"}</span></footer>
+        <footer className="hidden shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[10px] text-muted-foreground sm:flex sm:px-7 lg:px-9"><span>DocuMind · Retrieval-assisted document Q&amp;A</span><span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-primary" />{demoMode ? "Sample data · not connected to your files" : "API-connected · verify answers against source text"}</span></footer>
       </div>
     </div>
 

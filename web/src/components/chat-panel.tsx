@@ -66,8 +66,8 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
   }
 
   return (
-    <section id="chat" aria-labelledby="chat-heading" className="panel-card flex h-[min(660px,calc(100dvh-8rem))] min-h-[34rem] flex-col overflow-hidden lg:h-[calc(100dvh-15rem)] lg:min-h-[34rem]">
-      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
+    <section id="chat" aria-labelledby="chat-heading" className="panel-card flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="flex items-start gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><MessageSquareText className="size-[18px]" aria-hidden="true" /></div>
           <div className="min-w-0">
@@ -78,29 +78,29 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
         <Button variant="ghost" size="sm" onClick={onClear} disabled={busy} className="shrink-0 text-muted-foreground" aria-label="Clear conversation"><RotateCcw data-icon="inline-start" /> Clear</Button>
       </header>
 
-      <div className="flex items-center justify-between gap-4 border-b border-border/75 bg-background/50 px-5 py-2.5 text-xs sm:px-6">
-        <div className="flex min-w-0 items-center gap-2 text-muted-foreground"><span className="grid size-6 shrink-0 place-items-center rounded-md bg-secondary text-primary"><FileText className="size-3.5" /></span><span className="truncate">{activeDocument?.filename ?? `${documents.length} documents in scope`}</span></div>
-        <Badge variant="outline" className="shrink-0 rounded-full border-border font-mono text-[10px]">{demoMode ? "DEMO" : "API"}</Badge>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/75 bg-background/50 px-4 py-1.5 text-[11px] sm:px-5">
+        <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground"><span className="grid size-5 shrink-0 place-items-center rounded bg-secondary text-primary"><FileText className="size-3" /></span><span className="truncate">{activeDocument?.filename ?? `${documents.length} documents in scope`}</span></div>
+        <Badge variant="outline" className="shrink-0 rounded-full border-border font-mono text-[9px]">{demoMode ? "DEMO" : "API"}</Badge>
       </div>
 
       <MessageScrollerProvider autoScroll>
-        <MessageScroller className="min-h-0 flex-1">
-          <MessageScrollerViewport>
-            <MessageScrollerContent className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-7 sm:py-8" aria-live="polite" aria-relevant="additions text">
+        <MessageScroller className="min-h-0 flex-1 overflow-hidden">
+          <MessageScrollerViewport className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+            <MessageScrollerContent className="mx-auto w-full max-w-3xl gap-3 px-4 py-4 sm:px-6 sm:py-5" aria-live="polite" aria-relevant="additions text">
               {messages.map((message) => (
                 <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>
                   <Message align={message.role === "user" ? "end" : "start"} className="animate-in fade-in slide-in-from-bottom-1 duration-200">
                     <MessageAvatar className={`size-8 self-start rounded-lg ${message.role === "assistant" ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`} aria-hidden="true">
                       {message.role === "assistant" ? <Bot /> : <span className="text-[11px] font-semibold">G</span>}
                     </MessageAvatar>
-                    <MessageContent className={`gap-2 ${message.role === "user" ? "items-end" : "items-start"}`} role={message.status === "loading" ? "status" : message.status === "error" ? "alert" : undefined} aria-live={message.status === "loading" || message.status === "error" ? "polite" : undefined}>
-                      <MessageHeader className="gap-2 px-0">
+                    <MessageContent className={`gap-1.5 ${message.role === "user" ? "items-end" : "items-start"}`} role={message.status === "loading" ? "status" : message.status === "error" ? "alert" : undefined} aria-live={message.status === "loading" || message.status === "error" ? "polite" : undefined}>
+                      <MessageHeader className="gap-1.5 px-0 text-[11px]">
                         <span className="font-medium text-foreground">{message.role === "assistant" ? "DocuMind" : "You"}</span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={message.timestamp || undefined}>{timeLabel(message.timestamp)}</time>
                       </MessageHeader>
                       <Bubble align={message.role === "user" ? "end" : "start"} variant={message.role === "user" ? "default" : message.status === "loading" ? "muted" : "outline"} className={`max-w-full ${message.status === "error" ? "border-destructive/30 text-destructive" : ""}`}>
-                        <BubbleContent className={`whitespace-pre-wrap break-words px-4 py-3 ${message.status === "loading" ? "flex items-center gap-2" : ""}`}>
+                        <BubbleContent className={`whitespace-pre-wrap break-words px-3 py-2.5 text-[13px] leading-relaxed ${message.status === "loading" ? "flex items-center gap-2" : ""}`}>
                           {message.status === "loading" && <LoaderCircle className="size-4 shrink-0 animate-spin text-primary" aria-hidden="true" />}
                           {message.content}
                         </BubbleContent>
@@ -124,10 +124,10 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
                         {!demoMode && <p className="text-[11px] leading-relaxed text-muted-foreground">The API returns excerpt strings only; document names, page or chunk references, and similarity scores are not available.</p>}
                       </section>}
                       {message.status === "error" && message.question && <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={() => onAsk(message.question!)} disabled={busy}><RotateCcw data-icon="inline-start" /> Try again</Button>}
-                      {message.role === "assistant" && message.status !== "loading" && <MessageFooter className="gap-1 px-0">
-                        <Button variant="ghost" size="icon-sm" aria-label="Copy answer" onClick={() => void copyAnswer(message)}>{copiedMessage === message.id ? <Check /> : <Copy />}</Button>
-                        <Button variant="ghost" size="icon-sm" aria-label="Helpful answer" aria-pressed={message.feedback === "up"} className={message.feedback === "up" ? "text-primary" : "text-muted-foreground"} onClick={() => onFeedback(message.id, "up")}><ThumbsUp /></Button>
-                        <Button variant="ghost" size="icon-sm" aria-label="Not helpful answer" aria-pressed={message.feedback === "down"} className={message.feedback === "down" ? "text-primary" : "text-muted-foreground"} onClick={() => onFeedback(message.id, "down")}><ThumbsDown /></Button>
+                      {message.role === "assistant" && message.status !== "loading" && <MessageFooter className="gap-0.5 px-0 opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100">
+                        <Button variant="ghost" size="icon-sm" aria-label="Copy answer" className="size-7 text-muted-foreground" onClick={() => void copyAnswer(message)}>{copiedMessage === message.id ? <Check /> : <Copy />}</Button>
+                        <Button variant="ghost" size="icon-sm" aria-label="Helpful answer" aria-pressed={message.feedback === "up"} className={`size-7 ${message.feedback === "up" ? "text-primary" : "text-muted-foreground"}`} onClick={() => onFeedback(message.id, "up")}><ThumbsUp /></Button>
+                        <Button variant="ghost" size="icon-sm" aria-label="Not helpful answer" aria-pressed={message.feedback === "down"} className={`size-7 ${message.feedback === "down" ? "text-primary" : "text-muted-foreground"}`} onClick={() => onFeedback(message.id, "down")}><ThumbsDown /></Button>
                       </MessageFooter>}
                     </MessageContent>
                   </Message>
@@ -140,23 +140,23 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
         </MessageScroller>
       </MessageScrollerProvider>
 
-      {messages.length <= 1 && <div className="flex flex-wrap gap-2 px-5 pb-3 sm:px-6">
+      {messages.length <= 1 && <div className="hidden flex-wrap gap-2 px-5 pb-3 lg:flex sm:px-6">
         {suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => onAsk(suggestion)} disabled={busy} className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground disabled:opacity-50"><ArrowUpRight className="mr-1 inline size-3" aria-hidden="true" />{suggestion}</button>)}
       </div>}
 
-      <form onSubmit={submit} className="border-t border-border bg-background/60 px-4 py-4 sm:px-6">
+      <form onSubmit={submit} className="shrink-0 border-t border-border bg-background/60 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5">
         <FieldGroup className="mx-auto max-w-3xl gap-0">
           <Field className="gap-0">
             <FieldLabel htmlFor="question-input" className="sr-only">Ask a question about your documents</FieldLabel>
-            <InputGroup className="h-auto min-h-12 rounded-xl bg-card shadow-sm">
-              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={2} maxLength={2000} className="max-h-40 min-h-16 px-3 py-3 text-sm leading-relaxed" disabled={busy} />
-              <InputGroupAddon align="block-end" className="justify-end border-t border-border/70 bg-background/40 px-2 py-2">
+            <InputGroup className="h-auto min-h-10 rounded-xl bg-card shadow-sm">
+              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={1} maxLength={2000} className="max-h-24 min-h-10 field-sizing-content resize-none px-3 py-2 text-sm leading-relaxed" disabled={busy} />
+              <InputGroupAddon align="block-end" className="justify-end border-t border-border/70 bg-background/40 px-2 py-1.5">
                 <InputGroupButton type="submit" variant="default" size="icon-sm" disabled={!draft.trim() || busy} aria-label="Send question" className="rounded-lg"><Send /></InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
           </Field>
         </FieldGroup>
-        <FieldDescription className="mx-auto mt-2 flex max-w-3xl items-center justify-between gap-3 text-[10px]">
+        <FieldDescription className="mx-auto mt-1 hidden max-w-3xl items-center justify-between gap-3 text-[10px] sm:flex">
           <span>Answers are grounded in retrieved passages. Verify critical details in the source.</span>
           <span className="hidden shrink-0 sm:inline">Enter to send · Shift + Enter for a new line</span>
         </FieldDescription>
