@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { Activity, AlertTriangle, ArrowUpRight, BookOpenCheck, ChevronRight, CircleHelp, CloudOff, FileText, Gauge, Layers3, MessageSquareText, RefreshCw, Settings2, ShieldCheck, Sparkles } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -94,6 +94,7 @@ export function RagWorkspace() {
   const [mobilePane, setMobilePane] = useState<"documents" | "chat">("chat");
   const [messages, setMessages] = useState<ChatMessage[]>([initialMessage]);
   const [isAsking, setIsAsking] = useState(false);
+  const isAskingRef = useRef(false);
   const [uploadState, setUploadState] = useState<{ name: string; progress: number; stage: string } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [connectionOpen, setConnectionOpen] = useState(false);
@@ -124,13 +125,34 @@ export function RagWorkspace() {
 
   async function handleAsk(question: string) {
     const trimmed = question.trim();
-    if (!trimmed || isAsking) return;
-    const userMessage: ChatMessage = { id: createId(), role: "user", content: trimmed, timestamp: new Date().toISOString() };
-    setMessages((current) => [...current, userMessage]);
+    if (!trimmed || isAskingRef.current) return;
+
+    isAskingRef.current = true;
     setIsAsking(true);
+    const userMessage: ChatMessage = { id: createId(), role: "user", content: trimmed, timestamp: new Date().toISOString() };
+    const assistantId = createId();
+    const pendingMessage: ChatMessage = {
+      id: assistantId,
+      role: "assistant",
+      content: "Searching your documents…",
+      timestamp: new Date().toISOString(),
+      status: "loading",
+    };
+    setMessages((current) => [...current, userMessage, pendingMessage]);
+
+    const loadingStages = ["Analyzing relevant passages…", "Preparing your answer…"];
+    let loadingStageIndex = 0;
+    const loadingTimer = window.setInterval(() => {
+      const content = loadingStages[loadingStageIndex];
+      if (!content) return;
+      loadingStageIndex += 1;
+      setMessages((current) => current.map((message) =>
+        message.id === assistantId && message.status === "loading" ? { ...message, content } : message,
+      ));
+    }, 1800);
 
     try {
-      let response: { answer: string; citations: Citation[]; confidence?: ChatMessage["confidence"] };
+      let response: { answer: string; citations: Citation[]; confidence?: ChatMessage["confidence"]; status?: ChatMessage["status"] };
       if (demoMode) {
         await new Promise((resolve) => window.setTimeout(resolve, 650));
         if (documents.length === 0) {
@@ -145,27 +167,47 @@ export function RagWorkspace() {
         }
       } else {
         const result = await ragApi.ask({ question: trimmed, source: activeDocument?.filename ?? null });
-        const citations = parseCitations(result.sources, activeDocument?.filename);
-        const hasNoGrounding = citations.length === 0 || /not found|no (?:relevant )?context|cannot answer|can't answer|insufficient (?:context|evidence)/i.test(result.answer);
-        response = { answer: result.answer, citations, confidence: hasNoGrounding ? "low" : undefined };
+        if (!result || typeof result.answer !== "string" || !Array.isArray(result.sources) || !result.sources.every((source) => typeof source === "string")) {
+          throw new ApiError("The document service returned an invalid response.", 502);
+        }
+        const answer = result.answer.trim();
+        if (!answer) throw new ApiError("The document service returned an empty answer.", 502);
+        const citations = parseCitations(result.sources.filter((source) => source.trim().length > 0), activeDocument?.filename);
+        const noResult = /^(?:i (?:don't|do not) know(?:\b[^.!?]*)?|i (?:cannot|can't) answer(?:\b[^.!?]*)?)[.!?]*$/i.test(answer);
+        response = {
+          answer: noResult ? "I couldn't find this information in your indexed documents. Try rephrasing your question or uploading a relevant document." : answer,
+          citations,
+          confidence: noResult || citations.length === 0 ? "low" : undefined,
+          status: noResult ? "no-result" : undefined,
+        };
       }
-      setMessages((current) => [...current, {
-        id: createId(), role: "assistant", content: response.answer, timestamp: new Date().toISOString(),
-        citations: response.citations, confidence: response.confidence,
-      }]);
-    } catch (error) {
-      const message = getErrorMessage(error);
-      const shouldUseDemo = !(error instanceof ApiError) || error.status === 0 || error.status === 502 || error.status === 503 || error.status >= 500;
-      if (shouldUseDemo) setForcedDemo(true);
-      const generated = shouldUseDemo && documents.length ? demoAnswer(trimmed, activeDocument ?? undefined, topK, threshold) : null;
-      setMessages((current) => [...current, {
-        id: createId(), role: "assistant",
-        content: generated
-          ? `The API request failed (${message}). I’ve switched to demo mode; this sample answer is not generated from your documents.\n\n${generated.answer}`
-          : `The API couldn’t answer this request: ${message}${shouldUseDemo ? " Demo mode is active, but there are no sample documents available for an answer." : ""}`,
-        timestamp: new Date().toISOString(), citations: generated?.citations ?? [], confidence: "low",
-      }]);
+      setMessages((current) => current.map((message) => message.id === assistantId
+        ? {
+            ...message,
+            content: response.answer,
+            citations: response.citations,
+            confidence: response.confidence,
+            status: response.status,
+            timestamp: new Date().toISOString(),
+          }
+        : message,
+      ));
+    } catch {
+      setMessages((current) => current.map((message) => message.id === assistantId
+        ? {
+            ...message,
+            content: "I couldn’t get an answer from the document service. Please try again.",
+            timestamp: new Date().toISOString(),
+            citations: [],
+            confidence: "low",
+            status: "error",
+            question: trimmed,
+          }
+        : message,
+      ));
     } finally {
+      window.clearInterval(loadingTimer);
+      isAskingRef.current = false;
       setIsAsking(false);
     }
   }
@@ -332,9 +374,9 @@ export function RagWorkspace() {
               <button type="button" role="tab" id="documents-tab" aria-controls="documents-tab-panel" aria-selected={mobilePane === "documents"} onClick={() => setMobilePane("documents")} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md text-xs font-medium ${mobilePane === "documents" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><FileText className="size-3.5" />Documents <span className="font-mono">{activeCount}</span></button>
               <button type="button" role="tab" id="chat-tab" aria-controls="chat-tab-panel" aria-selected={mobilePane === "chat"} onClick={() => setMobilePane("chat")} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md text-xs font-medium ${mobilePane === "chat" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><MessageSquareText className="size-3.5" />Ask questions</button>
             </div>
-            <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(340px,0.84fr)_minmax(480px,1.16fr)] 2xl:gap-5">
-              <div id="documents-tab-panel" role="tabpanel" aria-labelledby="documents-tab" className={`${mobilePane === "documents" ? "block" : "hidden"} min-h-0 lg:block`}><DocumentPanel documents={documents} activeDocumentId={activeDocumentId} demoMode={demoMode} loading={isChecking} uploadState={uploadState} uploadError={uploadError} onSelect={setActiveDocumentId} onUpload={(files) => void handleUpload(files)} onDelete={handleDelete} onOpenSettings={() => setActiveView("settings")} /></div>
-              <div id="chat-tab-panel" role="tabpanel" aria-labelledby="chat-tab" className={`${mobilePane === "chat" ? "block" : "hidden"} min-h-0 lg:block`}><ChatPanel messages={messages} documents={documents} activeDocumentId={activeDocumentId} busy={isAsking} demoMode={demoMode} onAsk={(question) => void handleAsk(question)} onClear={handleClearChat} onFeedback={handleFeedback} /></div>
+            <div className="grid min-h-0 min-w-0 flex-1 gap-4 xl:grid-cols-[minmax(340px,0.84fr)_minmax(480px,1.16fr)] 2xl:gap-5">
+              <div id="documents-tab-panel" role="tabpanel" aria-labelledby="documents-tab" className={`${mobilePane === "documents" ? "block" : "hidden"} min-h-0 min-w-0 w-full lg:block`}><DocumentPanel documents={documents} activeDocumentId={activeDocumentId} demoMode={demoMode} loading={isChecking} uploadState={uploadState} uploadError={uploadError} onSelect={setActiveDocumentId} onUpload={(files) => void handleUpload(files)} onDelete={handleDelete} onOpenSettings={() => setActiveView("settings")} /></div>
+              <div id="chat-tab-panel" role="tabpanel" aria-labelledby="chat-tab" className={`${mobilePane === "chat" ? "block" : "hidden"} min-h-0 min-w-0 w-full lg:block`}><ChatPanel messages={messages} documents={documents} activeDocumentId={activeDocumentId} busy={isAsking} demoMode={demoMode} onAsk={(question) => void handleAsk(question)} onClear={handleClearChat} onFeedback={handleFeedback} /></div>
             </div>
           </>}
         </main>

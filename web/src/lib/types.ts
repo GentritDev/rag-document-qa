@@ -23,5 +23,7 @@ export type ChatMessage = {
   timestamp: string;
   citations?: Citation[];
   confidence?: "high" | "medium" | "low";
+  status?: "loading" | "no-result" | "error";
+  question?: string;
   feedback?: "up" | "down";
 };
