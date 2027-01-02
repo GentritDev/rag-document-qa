@@ -66,7 +66,7 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
   }
 
   return (
-    <section id="chat" aria-labelledby="chat-heading" className="panel-card flex h-[min(660px,calc(100dvh-8rem))] min-h-[34rem] flex-col overflow-hidden lg:h-[min(720px,calc(100dvh-18rem))] lg:min-h-[24rem]">
+    <section id="chat" aria-labelledby="chat-heading" className="panel-card flex h-[min(660px,calc(100dvh-8rem))] min-h-[34rem] flex-col overflow-hidden lg:h-[calc(100dvh-15rem)] lg:min-h-[34rem]">
       <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
         <div className="flex items-start gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><MessageSquareText className="size-[18px]" aria-hidden="true" /></div>
@@ -149,7 +149,7 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
           <Field className="gap-0">
             <FieldLabel htmlFor="question-input" className="sr-only">Ask a question about your documents</FieldLabel>
             <InputGroup className="h-auto min-h-12 rounded-xl bg-card shadow-sm">
-              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={1} maxLength={2000} className="max-h-32 min-h-10 px-3 py-2.5" disabled={busy} />
+              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={2} maxLength={2000} className="max-h-40 min-h-16 px-3 py-3 text-sm leading-relaxed" disabled={busy} />
               <InputGroupAddon align="block-end" className="justify-end border-t border-border/70 bg-background/40 px-2 py-2">
                 <InputGroupButton type="submit" variant="default" size="icon-sm" disabled={!draft.trim() || busy} aria-label="Send question" className="rounded-lg"><Send /></InputGroupButton>
               </InputGroupAddon>
