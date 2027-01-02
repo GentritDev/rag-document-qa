@@ -68,20 +68,17 @@ export function DocumentPanel({
 
   return (
     <section id="documents" aria-labelledby="documents-heading" aria-busy={loading} className="panel-card flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-5 sm:px-6">
-        <div>
-          <div className="mb-1 flex items-center gap-2">
-            <h2 id="documents-heading" className="font-heading text-lg font-semibold tracking-tight">Your library</h2>
-            <Badge variant="outline" className="rounded-full px-2 font-mono text-[11px]">{documents.length}</Badge>
-          </div>
-          <p className="text-sm text-muted-foreground">Indexed files for this workspace</p>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-3 py-2.5 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 id="documents-heading" className="truncate font-heading text-base font-semibold tracking-tight">Your library</h2>
+          <Badge variant="outline" className="shrink-0 rounded-full px-2 font-mono text-[11px]">{documents.length}</Badge>
         </div>
-        <Button size="sm" onClick={() => inputRef.current?.click()} aria-label="Add documents">
+        <Button size="sm" onClick={() => inputRef.current?.click()} aria-label="Add documents" className="h-8 shrink-0">
           <Plus data-icon="inline-start" /> Add files
         </Button>
       </div>
 
-      <div className="space-y-3 border-b border-border px-5 py-4 sm:px-6">
+      <div className="shrink-0 space-y-2 border-b border-border px-3 py-2.5 sm:px-4">
         <div className="relative">
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your documents" aria-label="Search documents" className="h-10 border-0 bg-secondary/70 pl-9 shadow-none focus-visible:ring-1" />
@@ -178,7 +175,7 @@ export function DocumentPanel({
         </div>
       </div>
 
-      <div className="border-t border-border px-5 py-4 sm:px-6">
+      <div className="shrink-0 border-t border-border px-3 py-2 sm:px-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium">Search scope</p>

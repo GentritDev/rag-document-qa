@@ -24,7 +24,7 @@ const demoDocuments: WorkspaceDocument[] = [
 const initialMessage: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  content: "Hi, I’m DocuMind. Add a technical document, choose a search scope, and ask a question. I’ll ground my response in retrieved passages and show the source text so you can verify it.",
+  content: "Hi, I’m DocuMind. Ask a question about your documents to get a grounded answer with source passages.",
   timestamp: "",
 };
 
@@ -360,17 +360,17 @@ export function RagWorkspace() {
               <div className="flex items-start gap-3"><div className="grid size-10 place-items-center rounded-lg bg-secondary text-primary"><ShieldCheck className="size-5" /></div><div><h3 className="font-heading text-base font-semibold">Privacy & limits</h3><ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted-foreground"><li>Uploaded files are sent to the configured API only when the backend is connected.</li><li>The connected API indexes PDF files; additional file types are available in demo mode only.</li><li>Indexed document deletion is not exposed by the current API.</li><li>Do not upload confidential or sensitive documents to this demo service.</li></ul></div></div>
             </section>
           </div> : <>
-            <section className="mb-2 flex shrink-0 flex-col justify-between gap-2 sm:mb-3 sm:flex-row sm:items-center max-[680px]:hidden">
+            <section className="mb-1 flex shrink-0 flex-col justify-between gap-1 sm:mb-2 sm:flex-row sm:items-center max-[680px]:hidden">
               <div><p className="mb-0.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary"><Sparkles className="size-3" />Ask your documents</p><h2 className="font-serif text-xl font-semibold tracking-tight text-balance sm:text-2xl">Knowledge, in context.</h2><p className="hidden max-w-xl text-xs leading-relaxed text-muted-foreground sm:block">Search technical documents and inspect the passages behind every answer.</p></div>
               <div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs"><FileText className="size-3.5 text-primary" /><span className="font-mono">{activeCount}</span><span className="text-muted-foreground">indexed</span></div><div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs"><MessageSquareText className="size-3.5 text-primary" /><span className="font-mono">{messages.filter((message) => message.role === "user").length}</span><span className="text-muted-foreground">questions</span></div></div>
             </section>
 
-            {demoMode && !isChecking && <Alert className="mb-5 border-primary/20 bg-accent/45 text-foreground">
+            {demoMode && !isChecking && <Alert className="mb-2 border-primary/20 bg-accent/45 text-foreground">
               <AlertTriangle className="text-primary" /><AlertTitle className="text-sm">{isWakingUp ? "Hugging Face Space may be waking up" : "Demo mode · API not connected"}</AlertTitle><AlertDescription className="flex flex-col gap-2 text-xs leading-relaxed sm:flex-row sm:items-center sm:justify-between">{isWakingUp ? "The Space may need a moment to start. Sample interactions remain available while you retry." : "Sample documents and answers are clearly labeled and do not use the RAG backend."}<Button variant="link" size="sm" className="h-auto justify-start p-0 text-xs" onClick={() => setConnectionOpen(true)}>Check connection <ArrowUpRight data-icon="inline-end" /></Button></AlertDescription>
             </Alert>}
-            {isChecking && <div role="status" className="mb-5 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground"><RefreshCw className="size-3.5 animate-spin" />Checking the configured backend…</div>}
+            {isChecking && <div role="status" className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground"><RefreshCw className="size-3.5 animate-spin" />Checking the configured backend…</div>}
 
-            <div className="mb-2 flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card p-1 lg:hidden" role="tablist" aria-label="Workspace panels">
+            <div className="mb-1 flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card p-1 lg:hidden" role="tablist" aria-label="Workspace panels">
               <button type="button" role="tab" id="documents-tab" aria-controls="documents-tab-panel" aria-selected={mobilePane === "documents"} onClick={() => setMobilePane("documents")} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md text-xs font-medium ${mobilePane === "documents" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><FileText className="size-3.5" />Documents <span className="font-mono">{activeCount}</span></button>
               <button type="button" role="tab" id="chat-tab" aria-controls="chat-tab-panel" aria-selected={mobilePane === "chat"} onClick={() => setMobilePane("chat")} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md text-xs font-medium ${mobilePane === "chat" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><MessageSquareText className="size-3.5" />Ask questions</button>
             </div>
