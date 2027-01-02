@@ -67,12 +67,12 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
 
   return (
     <section id="chat" aria-labelledby="chat-heading" className="panel-card flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-        <div className="flex items-start gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><MessageSquareText className="size-[18px]" aria-hidden="true" /></div>
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><MessageSquareText className="size-4" aria-hidden="true" /></div>
           <div className="min-w-0">
-            <h2 id="chat-heading" className="font-heading text-lg font-semibold tracking-tight">Document chat</h2>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />{activeDocument ? `Searching ${activeDocument.filename}` : "Searching all documents"}</p>
+            <h2 id="chat-heading" className="font-heading text-base font-semibold tracking-tight">Document chat</h2>
+            <p className="flex items-center gap-1.5 truncate text-[11px] text-muted-foreground"><span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />{activeDocument ? `Searching ${activeDocument.filename}` : "Searching all documents"}</p>
           </div>
         </div>
         <Button variant="ghost" size="sm" onClick={onClear} disabled={busy} className="shrink-0 text-muted-foreground" aria-label="Clear conversation"><RotateCcw data-icon="inline-start" /> Clear</Button>
@@ -85,7 +85,7 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
 
       <MessageScrollerProvider autoScroll>
         <MessageScroller className="min-h-0 flex-1 overflow-hidden">
-          <MessageScrollerViewport className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+          <MessageScrollerViewport className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth">
             <MessageScrollerContent className="mx-auto w-full max-w-3xl gap-3 px-4 py-4 sm:px-6 sm:py-5" aria-live="polite" aria-relevant="additions text">
               {messages.map((message) => (
                 <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>
@@ -133,6 +133,9 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
                   </Message>
                 </MessageScrollerItem>
               ))}
+              {messages.length === 1 && <div className="flex flex-wrap gap-2 pt-1" aria-label="Suggested questions">
+                {suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => onAsk(suggestion)} disabled={busy} className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground disabled:opacity-50"><ArrowUpRight className="mr-1 inline size-3" aria-hidden="true" />{suggestion}</button>)}
+              </div>}
               {busy && <MessageScrollerItem messageId="assistant-thinking"><Message align="start"><MessageAvatar className="size-8 self-start rounded-lg bg-primary text-primary-foreground" aria-hidden="true"><Sparkles /></MessageAvatar><MessageContent role="status" aria-live="polite"><Bubble variant="muted"><BubbleContent className="flex items-center gap-2"><span className="flex gap-1" aria-hidden="true"><span className="size-1.5 animate-pulse rounded-full bg-primary" /><span className="size-1.5 animate-pulse rounded-full bg-primary [animation-delay:120ms]" /><span className="size-1.5 animate-pulse rounded-full bg-primary [animation-delay:240ms]" /></span>Searching your documents…</BubbleContent></Bubble></MessageContent></Message></MessageScrollerItem>}
             </MessageScrollerContent>
           </MessageScrollerViewport>
@@ -140,23 +143,19 @@ export function ChatPanel({ messages, documents, activeDocumentId, busy, demoMod
         </MessageScroller>
       </MessageScrollerProvider>
 
-      {messages.length <= 1 && <div className="hidden flex-wrap gap-2 px-5 pb-3 lg:flex sm:px-6">
-        {suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => onAsk(suggestion)} disabled={busy} className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground disabled:opacity-50"><ArrowUpRight className="mr-1 inline size-3" aria-hidden="true" />{suggestion}</button>)}
-      </div>}
-
-      <form onSubmit={submit} className="shrink-0 border-t border-border bg-background/60 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5">
+      <form onSubmit={submit} className="shrink-0 border-t border-border bg-background/60 px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] sm:px-4">
         <FieldGroup className="mx-auto max-w-3xl gap-0">
           <Field className="gap-0">
             <FieldLabel htmlFor="question-input" className="sr-only">Ask a question about your documents</FieldLabel>
-            <InputGroup className="h-auto min-h-10 rounded-xl bg-card shadow-sm">
-              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={1} maxLength={2000} className="max-h-24 min-h-10 field-sizing-content resize-none px-3 py-2 text-sm leading-relaxed" disabled={busy} />
-              <InputGroupAddon align="block-end" className="justify-end border-t border-border/70 bg-background/40 px-2 py-1.5">
+            <InputGroup className="h-auto min-h-9 rounded-lg bg-card shadow-sm">
+              <InputGroupTextarea id="question-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder={documents.length ? "Ask something about your documents…" : "Add a document or try the demo questions…"} rows={1} maxLength={2000} className="max-h-24 !min-h-9 field-sizing-content resize-none px-3 py-1.5 text-sm leading-relaxed" disabled={busy} />
+              <InputGroupAddon align="inline-end" className="px-1.5">
                 <InputGroupButton type="submit" variant="default" size="icon-sm" disabled={!draft.trim() || busy} aria-label="Send question" className="rounded-lg"><Send /></InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
           </Field>
         </FieldGroup>
-        <FieldDescription className="mx-auto mt-1 hidden max-w-3xl items-center justify-between gap-3 text-[10px] sm:flex">
+        <FieldDescription className="mx-auto mt-0.5 hidden max-w-3xl items-center justify-between gap-3 text-[10px] sm:flex">
           <span>Answers are grounded in retrieved passages. Verify critical details in the source.</span>
           <span className="hidden shrink-0 sm:inline">Enter to send · Shift + Enter for a new line</span>
         </FieldDescription>
